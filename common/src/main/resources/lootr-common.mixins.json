@@ -25,6 +25,7 @@
     "poi.MixinPoiType",
     "poi.MixinPoiTypes",
     "spawn.MixinServerGamePacketListenerImpl",
+    "storage.MixinSavedDataStorage",
     "structure_saving.MixinStructureTemplate",
     "team.MixinScoreboard",
     "ticker.MixinBrushableBlockEntity",

@@ -4,10 +4,15 @@ import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import noobanidus.mods.lootr.common.api.data.IKeyedData;
 import noobanidus.mods.lootr.common.api.data.ILootrData;
 import noobanidus.mods.lootr.common.api.data.ILootrSection;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +25,7 @@ public class Section extends SavedData implements ILootrSection {
 
   private final Map<UUID, LootrInventoryStore> data = new Object2ObjectOpenHashMap<>();
   private final Identifier identifier;
+  private @Nullable WeakReference<SavedDataStorage> storage;
 
   private Section(Identifier identifier, List<LootrInventoryStore> data) {
     this(identifier);
@@ -32,6 +38,22 @@ public class Section extends SavedData implements ILootrSection {
 
   public boolean canContain(IKeyedData data) {
     return this.identifier.equals(data.getDataIdentifier());
+  }
+
+  final boolean isCurrent(SavedDataStorage manager, SavedDataType<Section> type) {
+    if (storage != null && storage.get() == manager) {
+      return true;
+    }
+    if (manager.get(type) != this) {
+      return false;
+    }
+    storage = new WeakReference<>(manager);
+    return true;
+  }
+
+  @ApiStatus.Internal
+  public final void invalidateStorage() {
+    storage = null;
   }
 
   public LootrInventoryStore getStore(ILootrData data) {

@@ -74,8 +74,7 @@ public final class DataStorage {
   @ApiStatus.Internal
   public record ContainerStore(SavedDataType<Section> type, Section section, UUID id, LootrInventoryStore store) {
     private boolean matches(SavedDataStorage manager, Identifier identifier, UUID id) {
-      // The game owns section replacement. Fetch the current section before reusing a store.
-      return type.id().equals(identifier) && this.id.equals(id) && manager.get(type) == section;
+      return type.id().equals(identifier) && this.id.equals(id) && section.isCurrent(manager, type);
     }
   }
 
